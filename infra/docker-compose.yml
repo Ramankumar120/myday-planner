@@ -1,0 +1,26 @@
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: myday-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: myday_user
+      POSTGRES_PASSWORD: myday_local_password
+      POSTGRES_DB: myday_planner
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - myday_postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myday_user -d myday_planner"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  myday_postgres_data:

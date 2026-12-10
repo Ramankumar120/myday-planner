@@ -1,0 +1,56 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model User {
+  id             String   @id @default(uuid())
+  name           String
+  email          String   @unique
+  passwordHash   String
+  points         Int      @default(0)
+  currentStreak  Int      @default(0)
+  longestStreak  Int      @default(0)
+
+  tasks          Task[]
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Task {
+  id                    String       @id @default(uuid())
+  title                 String
+  description           String?
+  priority              TaskPriority @default(MEDIUM)
+
+  completed             Boolean      @default(false)
+  completedAt           DateTime?
+
+  scheduledAt           DateTime?
+  dueAt                 DateTime?
+
+  alarmEnabled          Boolean      @default(false)
+  reminderMinutesBefore Int          @default(5)
+  alarmSound            String       @default("gentle")
+
+  userId                String
+  user                  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  @@index([userId, completed])
+  @@index([userId, scheduledAt])
+}
