@@ -1,0 +1,7 @@
+{
+  "name": "myday-planner",
+  "private": true,
+  "devDependencies": {
+    "railway": "latest"
+  }
+}
