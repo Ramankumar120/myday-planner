@@ -28,8 +28,19 @@ export default defineRailway(() => {
     replicas: { ams: 1 },
   });
 
+  const migrate = service("myday-migrate", {
+    source: github("Ramankumar120/myday-planner"),
+    build: {
+      buildEnvironment: "V3",
+      builder: "DOCKERFILE",
+      dockerfilePath: "apps/api/Dockerfile.migrate",
+    },
+    start: "npm run migrate:deploy",
+    replicas: { ams: 1 },
+  });
+
   return project("intelligent-growth", {
     variables: { managed: false },
-    resources: [api, web],
+    resources: [api, web, migrate],
   });
 });
