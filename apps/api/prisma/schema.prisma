@@ -15,42 +15,54 @@ enum TaskPriority {
 }
 
 model User {
-  id             String   @id @default(uuid())
-  name           String
-  email          String   @unique
-  passwordHash   String
-  points         Int      @default(0)
-  currentStreak  Int      @default(0)
-  longestStreak  Int      @default(0)
-
-  tasks          Task[]
-
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id            String   @id @default(uuid())
+  name          String
+  email         String   @unique
+  passwordHash  String
+  points        Int      @default(0)
+  currentStreak Int      @default(0)
+  longestStreak Int      @default(0)
+  tasks         Task[]
+  focusSessions FocusSession[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
 
 model Task {
   id                    String       @id @default(uuid())
   title                 String
+  category              String       @default("Other")
   description           String?
   priority              TaskPriority @default(MEDIUM)
-
   completed             Boolean      @default(false)
   completedAt           DateTime?
-
   scheduledAt           DateTime?
   dueAt                 DateTime?
-
+  estimatedDurationMinutes Int          @default(25)
   alarmEnabled          Boolean      @default(false)
   reminderMinutesBefore Int          @default(5)
   alarmSound            String       @default("gentle")
-
   userId                String
   user                  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-
+  focusSessions         FocusSession[]
   createdAt             DateTime     @default(now())
   updatedAt             DateTime     @updatedAt
 
   @@index([userId, completed])
   @@index([userId, scheduledAt])
+}
+
+model FocusSession {
+  id              String   @id @default(uuid())
+  durationMinutes Int
+  startedAt       DateTime
+  completedAt     DateTime @default(now())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskId          String?
+  task            Task?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  createdAt       DateTime @default(now())
+
+  @@index([userId, completedAt])
+  @@index([taskId])
 }

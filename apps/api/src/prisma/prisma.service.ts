@@ -14,19 +14,25 @@ export class PrismaService
   implements OnModuleInit, OnModuleDestroy {
 
   constructor() {
+    const connectionString = process.env.DATABASE_URL;
+
+    if (!connectionString) {
+      throw new Error('DATABASE_URL is missing');
+    }
+
     const adapter = new PrismaPg({
-      connectionString: process.env.DATABASE_URL,
+      connectionString,
     });
 
     super({ adapter });
   }
 
   async onModuleInit() {
-    await (this as unknown as { $connect: () => Promise<void> }).$connect();
+    await this.$connect();
     console.log('PostgreSQL connected through Prisma!');
   }
 
   async onModuleDestroy() {
-    await (this as unknown as { $disconnect: () => Promise<void> }).$disconnect();
+    await this.$disconnect();
   }
 }
